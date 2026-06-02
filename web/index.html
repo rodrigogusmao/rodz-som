@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Permissions-Policy" content="clipboard-write=(self)">
+    <title>rodz-som</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="spotify-container" style="display: none;">
+        <div class="spotify-app">
+            <!-- Header -->
+            <div class="app-header">
+                <div class="header-left">
+                    <button class="nav-btn active" id="home-btn">
+                        <i class="fas fa-home"></i>
+                        <span>Início</span>
+                    </button>
+                    <button class="nav-btn" id="search-btn-nav">
+                        <i class="fas fa-search"></i>
+                        <span>Buscar</span>
+                    </button>
+                    <button class="nav-btn" id="library-btn">
+                        <i class="fas fa-book"></i>
+                        <span>Biblioteca</span>
+                    </button>
+                </div>
+                <button id="close-btn" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Main Content -->
+            <div class="app-content">
+                <!-- Home View -->
+                <div id="home-view" class="view active">
+                    <h1 class="view-title">Início</h1>
+                    
+                    <!-- Música Atual -->
+                    <div class="current-playing" id="current-playing">
+                        <div class="no-music">
+                            <i class="fas fa-music"></i>
+                            <p>Nenhuma música tocando</p>
+                            <span>Busque uma música para começar</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Visualizador -->
+                    <div class="visualizer-section">
+                        <div class="section-header">
+                            <h2>Visualizador</h2>
+                            <button class="toggle-btn" onclick="toggleVisualizer()">
+                                <i class="fas fa-wave-square"></i>
+                            </button>
+                        </div>
+                        <canvas id="visualizer-canvas" width="800" height="200"></canvas>
+                    </div>
+                    
+                    <!-- Recomendações -->
+                    <div class="recommendations-section">
+                        <h2>Recomendado para você</h2>
+                        <div id="recommendations" class="recommendations-grid">
+                            <!-- Recomendações aparecem aqui -->
+                        </div>
+                    </div>
+                    
+                    <!-- Fila -->
+                    <div class="queue-section">
+                        <h2>Próximas na fila</h2>
+                        <div id="queue-list" class="queue-container">
+                            <!-- Fila aparece aqui -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search View -->
+                <div id="search-view" class="view">
+                    <h1 class="view-title">Buscar</h1>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Artistas, músicas, ou podcasts">
+                    </div>
+                    <div id="search-results" class="search-results">
+                        <!-- Resultados aparecem aqui -->
+                    </div>
+                </div>
+
+                <!-- Library View -->
+                <div id="library-view" class="view">
+                    <h1 class="view-title">Biblioteca</h1>
+                    <div class="library-tabs">
+                        <button class="tab-btn active" data-tab="current">Playlist Atual</button>
+                        <button class="tab-btn" data-tab="saved">Playlists Salvas</button>
+                        <button class="tab-btn" data-tab="liked">Favoritos</button>
+                        <button class="tab-btn" data-tab="history">Histórico</button>
+                    </div>
+                    
+                    <!-- Playlist Atual -->
+                    <div id="tab-current" class="tab-content active">
+                        <div class="playlist-actions">
+                            <button class="action-btn" onclick="savePlaylist()">
+                                <i class="fas fa-save"></i> Salvar Playlist
+                            </button>
+                            <button class="action-btn" onclick="clearPlaylist()">
+                                <i class="fas fa-trash"></i> Limpar Tudo
+                            </button>
+                        </div>
+                        <div id="playlist" class="playlist-grid">
+                            <!-- Playlist items aparecem aqui -->
+                        </div>
+                    </div>
+                    
+                    <!-- Playlists Salvas -->
+                    <div id="tab-saved" class="tab-content">
+                        <div id="saved-playlists" class="playlists-container">
+                            <!-- Playlists salvas aparecem aqui -->
+                        </div>
+                    </div>
+                    
+                    <!-- Favoritos -->
+                    <div id="tab-liked" class="tab-content">
+                        <div id="liked-songs" class="playlist-grid">
+                            <!-- Músicas favoritas aparecem aqui -->
+                        </div>
+                    </div>
+                    
+                    <!-- Histórico -->
+                    <div id="tab-history" class="tab-content">
+                        <div id="history-list" class="history-container">
+                            <!-- Histórico aparece aqui -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player Bar (Bottom) -->
+            <div class="player-bar">
+                <div class="player-left">
+                    <img id="player-album-art" src="img/default_album.png" alt="Album">
+                    <div class="player-track-info">
+                        <div id="player-track-title">Nenhuma música</div>
+                        <div id="player-track-artist">Selecione uma música</div>
+                    </div>
+                    <button class="player-icon-btn" id="like-btn">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+
+                <div class="player-center">
+                    <div class="player-controls">
+                        <button class="control-btn" id="shuffle-btn">
+                            <i class="fas fa-random"></i>
+                        </button>
+                        <button class="control-btn" id="prev-btn">
+                            <i class="fas fa-step-backward"></i>
+                        </button>
+                        <button class="control-btn play-btn" id="play-pause-btn">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <button class="control-btn" id="next-btn">
+                            <i class="fas fa-step-forward"></i>
+                        </button>
+                        <button class="control-btn" id="repeat-btn">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                    <div class="player-progress">
+                        <span id="current-time">0:00</span>
+                        <div class="progress-bar-container">
+                            <input type="range" id="seek-bar" value="0" max="100" class="progress-bar">
+                            <div class="progress-bar-fill" id="progress-fill"></div>
+                        </div>
+                        <span id="duration">0:00</span>
+                    </div>
+                </div>
+
+                <div class="player-right">
+                    <button class="player-icon-btn" id="queue-btn" title="Fila">
+                        <i class="fas fa-list"></i>
+                    </button>
+                    <div class="volume-control">
+                        <button class="player-icon-btn" id="volume-btn">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                        <input type="range" id="volume-bar" min="0" value="100" max="100" class="volume-bar">
+                    </div>
+                    <div class="distance-control">
+                        <button class="player-icon-btn" id="distance-btn" title="Distancia">
+                            <i class="fas fa-broadcast-tower"></i>
+                        </button>
+                        <input type="range" id="distance-bar" min="0" value="30" max="30" class="volume-bar">
+                        <span id="distance-value" class="distance-value">30m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container oculto para o player do YouTube -->
+    <div id="youtube-player-container" style="display: none;">
+        <div id="youtube-player"></div>
+    </div>
+
+    <!-- API do YouTube IFrame -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        window.onYouTubeIframeAPIReady = function() {
+            if (typeof onYouTubeIframeAPIReady === 'function') {
+                onYouTubeIframeAPIReady();
+            }
+        };
+    </script>
+    <script src="js/script.js"></script>
+</body>
+</html>
